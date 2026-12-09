@@ -22,7 +22,10 @@ inline constexpr int EXT_LENGTH      = 10;    // 扩展名最大长度
 inline constexpr int MAX_TIMES_NUM   = 4096;  // 最大时间数量
 inline constexpr int MAX_TEXTURE_NUM = 1000;  // 最大贴图数量
 inline constexpr int MAX_TRACKS_NUM  = 1000;  // 最大轨道数量
-inline constexpr int MAX_ANIM_NUM    = 50;    // 最大动画数量
+// 动画槽位数（含下标 0 的伪动画 "all"），即一个 reanim 最多 63 个 anim_* 段。
+// 原值 50 只够 49 段：`treeofWisdom.reanim`（52 段）在 C 实现里会写穿指针数组，0xC0000005 退出。
+// 这里与 C 实现的 MAX_ANIM_NUM 保持一致（槽位数参与 `anim_nums + 1` 的容量判断）。
+inline constexpr int MAX_ANIM_NUM    = 64;    // 最大动画数量（含伪动画 "all"）
 
 // 注意：这是 double 字面量，原实现的 kx/ky 角度归一化里与 float 混算，
 // 改成 float 会改变舍入。保持 double。

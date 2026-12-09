@@ -30,7 +30,13 @@
 #define MAX_TIMES_NUM 4096   // 最大时间数量
 #define MAX_TEXTURE_NUM 1000 // 最大贴图数量
 #define MAX_TRACKS_NUM 1000  // 最大轨道数量
-#define MAX_ANIM_NUM 50      // 最大动画数量
+// 最大动画槽位数（含下标 0 的伪动画 "all"），因此一个 reanim 最多 63 个 anim_* 段。
+// 原值 50 只够 49 段：`treeofWisdom.reanim`（anim_start + anim_grow1..51 共 52 段）会写穿
+// `pvz_animations[MAX_ANIM_NUM]` 与随后的 `resource_files[MAX_ANIM_NUM]`，进程 0xC0000005 直接退出。
+// 不能再调太大：每个 PvzAnimation 自带 texture_filename/track_name 两张 MAX_*×NAME_LENGTH 表，
+// 一个约 512KB，64 个已经吃 32MB 堆。
+#define MAX_ANIM_NUM 64      // 最大动画数量（含伪动画 "all"）
+#define MAX_ANIM_NAME_NUM 50 // ExcludeAnims 白 / 黑名单最多能列多少条（与动画槽位无关）
 #define PI 3.1415926
 
 #define COL_TITLE    "\033[1;96m"  // 亮青色加粗 (标题)
@@ -114,6 +120,10 @@ typedef enum ErrorCode
     /// 解析config文件失败
     /// </summary>
     ErrorCode_CannotParseConfigFile,
+    /// <summary>
+    /// 文件里的 anim_* 段超过 MAX_ANIM_NUM - 1 个
+    /// </summary>
+    ErrorCode_TooManyAnimations,
 }ErrorCode;
 
 typedef enum Result
@@ -434,7 +444,7 @@ typedef struct R2GAStartParam
     /// <summary>
     /// 动画白名单(二维数组)
     /// </summary>
-    char animWhitelist[MAX_ANIM_NUM][NAME_LENGTH];
+    char animWhitelist[MAX_ANIM_NAME_NUM][NAME_LENGTH];
     /// <summary>
     /// 动画白名单数量
     /// </summary>
@@ -446,7 +456,7 @@ typedef struct R2GAStartParam
     /// <summary>
     /// 动画黑名单(二维数组)
     /// </summary>
-    char animBlacklist[MAX_ANIM_NUM][NAME_LENGTH];
+    char animBlacklist[MAX_ANIM_NAME_NUM][NAME_LENGTH];
     /// <summary>
     /// 动画黑名单数量
     /// </summary>

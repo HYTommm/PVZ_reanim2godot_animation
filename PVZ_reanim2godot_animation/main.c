@@ -788,6 +788,14 @@ void SeekAnim(const char* old_content, PvzAnimation* pvz_animations[], R2GAStart
             // 如果new_content中前五个字符为 "anim_", 则认为是动画名称
             if (strncmp(new_content, "anim_", 5) == 0)
             {
+                // anim_nums 同时是下标：槽 0 留给伪动画 "all"，所以最多 MAX_ANIM_NUM - 1 个段。
+                // 超了不能硬 ++（会写穿 pvz_animations / resource_files 两张定长指针数组，表现为 0xC0000005）
+                if (anim_nums >= MAX_ANIM_NUM - 1)
+                {
+                    fprintf(stderr, "%s错误：本文件的 anim_* 段超过上限（最多 %d 个；槽 0 留给伪动画 \"all\"）\n%s",
+                            COL_ERR, MAX_ANIM_NUM - 1, COL_RESET);
+                    exit(ErrorCode_TooManyAnimations);
+                }
                 anim_nums++;
                 anim_index++;
                 is_track_anim = true;
