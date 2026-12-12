@@ -63,6 +63,7 @@ enum ErrorCode : int
     ErrorCode_CannotOpenConfigFile  = 9,
     ErrorCode_CannotReadConfigFile  = 10,
     ErrorCode_CannotParseConfigFile = 11,
+    ErrorCode_TooManyAnimations    = 12,  // 文件里的 anim_* 段超过 MAX_ANIM_NUM - 1 个
 };
 
 /// 命令行/配置解析的成败返回值。原实现把它 `printf("debug: %d\n")` 出来，

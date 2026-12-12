@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstdlib>
+#include <print>
 
 #include "tag_scanner.h"
 #include "version.h"
@@ -46,6 +47,14 @@ void Parser::seek_anim(std::string_view content)
             // 名字以 "anim_" 开头才算一个真实动画
             if (new_content.starts_with("anim_"))
             {
+                // 槽 0 留给伪动画 "all"：下标最多到 size-1，所以 anim_nums 只能涨到 size-2。
+                // 超了直接报错退出，别让下标越界（C 实现里这就是 0xC0000005 的来源）
+                if (static_cast<std::size_t>(state_.anim_nums) + 2 > anims.size())
+                {
+                    std::print(stderr, "{}错误：本文件的 anim_* 段超过上限（最多 {} 个；槽 0 留给伪动画 \"all\"）\n{}",
+                               COL_ERR, anims.size() - 1, COL_RESET);
+                    std::exit(static_cast<int>(ErrorCode_TooManyAnimations));
+                }
                 state_.anim_nums++;
                 state_.seek_anim_index++;
                 state_.is_track_anim = true;
